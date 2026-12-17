@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-const APP_NAME = 'Online Faculty Staff Directory';
+const APP_NAME = 'UniDesk';
+const APP_TAGLINE = 'Online Faculty Staff Directory';
 const SESSION_TIMEOUT = 1800;
 
 if (session_status() === PHP_SESSION_NONE) {
