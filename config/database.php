@@ -22,7 +22,10 @@ final class DatabaseConnection
                     $db = ltrim($parts['path'] ?? '', '/');
                     $user = urldecode($parts['user'] ?? '');
                     $password = urldecode($parts['pass'] ?? '');
-                    $dsn = "pgsql:host={$host};port={$port};dbname={$db};sslmode=require";
+                    // Neon pooled hosts require the endpoint identifier for PHP/libpq SNI.
+                    $endpoint = explode('.', $host)[0];
+                    $endpoint = preg_replace('/-pooler$/', '', $endpoint);
+                    $dsn = "pgsql:host={$host};port={$port};dbname={$db};sslmode=require;options=endpoint%3D{$endpoint}";
                     self::$instance = new PDO($dsn, $user, $password, [
                         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
