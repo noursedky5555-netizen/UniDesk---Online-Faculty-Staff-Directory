@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/config/config.php'; require_once __DIR__.'/core/auth.php'; require_once __DIR__.'/core/view.php'; require_once __DIR__.'/core/observer.php'; require_once __DIR__.'/services/AuthService.php'; require_once __DIR__.'/services/StaffService.php'; require_once __DIR__.'/dao/StaffDAO.php'; require_once __DIR__.'/dao/DepartmentDAO.php';
 $page=$_GET['page']??(is_logged_in()?'directory':'login'); $method=$_SERVER['REQUEST_METHOD']; $title=APP_NAME;
+if (!isset($_COOKIE['unidesk_csrf'])) csrf_token();
 if($page==='login'){ if($method==='POST'){verify_csrf(); if((new AuthService())->login($_POST['username']??'',$_POST['password']??'')){ $role=current_user()['role']; header('Location: /?page=' . ($role==='ADMIN'?'dashboard':($role==='FACULTY_STAFF'?'profile':'directory'))); exit;} $error='Invalid username or password.';} $viewFile=__DIR__.'/views/login.php'; render('login',['title'=>'Login - '.APP_NAME,'viewFile'=>$viewFile,'error'=>$error??'']); exit; }
 if($page==='logout'){(new AuthService())->logout();header('Location: /?page=login');exit;}
 if($page==='dashboard'){require_role('ADMIN');$pdo=DatabaseConnection::getInstance();$staffCount=(new StaffDAO())->count();$departmentCount=(int)$pdo->query('SELECT COUNT(*) FROM department')->fetchColumn();$userCount=(int)$pdo->query('SELECT COUNT(*) FROM user_account')->fetchColumn();$viewFile=__DIR__.'/views/dashboard.php';render('dashboard',compact('title','viewFile','staffCount','departmentCount','userCount'));exit;}
