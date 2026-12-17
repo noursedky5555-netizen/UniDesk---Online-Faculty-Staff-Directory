@@ -1,0 +1,1 @@
+document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEventListener('click',()=>{const input=document.querySelector(button.dataset.togglePassword);input.type=input.type==='password'?'text':'password';button.querySelector('i').classList.toggle('bi-eye');button.querySelector('i').classList.toggle('bi-eye-slash')}));

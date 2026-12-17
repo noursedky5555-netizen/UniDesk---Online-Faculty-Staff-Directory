@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../dao/UserDAO.php';
+final class AuthService
+{
+    public function login(string $username, string $password): bool
+    {
+        $user=(new UserDAO())->findByUsername(trim($username));
+        if (!$user || !password_verify($password, $user['password_hash'])) return false;
+        session_regenerate_id(true); unset($user['password_hash']); $_SESSION['user']=$user; $_SESSION['last_activity']=time(); return true;
+    }
+    public function logout(): void { $_SESSION=[]; if(ini_get('session.use_cookies')) { $p=session_get_cookie_params(); setcookie(session_name(),'',time()-42000,$p['path'],$p['domain'],$p['secure'],$p['httponly']); } session_destroy(); }
+}
