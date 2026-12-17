@@ -25,7 +25,10 @@ final class DatabaseConnection
                     // Neon pooled hosts require the endpoint identifier for PHP/libpq SNI.
                     $endpoint = explode('.', $host)[0];
                     $endpoint = preg_replace('/-pooler$/', '', $endpoint);
-                    $dsn = "pgsql:host={$host};port={$port};dbname={$db};sslmode=require;options=endpoint%3D{$endpoint}";
+                    // Older libpq builds used by PHP runtimes can route Neon via the
+                    // password prefix when they do not support SNI endpoint options.
+                    $password = 'endpoint=' . $endpoint . ';' . $password;
+                    $dsn = "pgsql:host={$host};port={$port};dbname={$db};sslmode=require";
                     self::$instance = new PDO($dsn, $user, $password, [
                         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
