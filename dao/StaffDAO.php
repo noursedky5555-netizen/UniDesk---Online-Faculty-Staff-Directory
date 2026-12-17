@@ -13,6 +13,10 @@ final class StaffDAO
         $sql = $this->select . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY s.full_name';
         $stmt = DatabaseConnection::getInstance()->prepare($sql); $stmt->execute($params); return $stmt->fetchAll();
     }
+    public function positions(): array
+    {
+        return DatabaseConnection::getInstance()->query('SELECT DISTINCT academic_position FROM staff ORDER BY academic_position')->fetchAll(PDO::FETCH_COLUMN);
+    }
     public function find(int $id): ?array { $stmt=DatabaseConnection::getInstance()->prepare($this->select.' WHERE s.staff_id=?'); $stmt->execute([$id]); return $stmt->fetch() ?: null; }
     public function create(array $d): int { $stmt=DatabaseConnection::getInstance()->prepare('INSERT INTO staff (department_id,full_name,academic_position,email,office_location,phone,bio) VALUES (?,?,?,?,?,?,?)'); $stmt->execute([$d['department_id'],$d['full_name'],$d['academic_position'],$d['email'],$d['office_location'],$d['phone'] ?: null,$d['bio'] ?: null]); return (int)DatabaseConnection::getInstance()->lastInsertId(); }
     public function update(int $id, array $d): void { $stmt=DatabaseConnection::getInstance()->prepare('UPDATE staff SET department_id=?,full_name=?,academic_position=?,email=?,office_location=?,phone=?,bio=? WHERE staff_id=?'); $stmt->execute([$d['department_id'],$d['full_name'],$d['academic_position'],$d['email'],$d['office_location'],$d['phone'] ?: null,$d['bio'] ?: null,$id]); }
