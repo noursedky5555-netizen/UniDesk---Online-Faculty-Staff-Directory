@@ -5,6 +5,8 @@ require_once __DIR__ . '/../config/config.php';
 
 function csrf_token(): string
 {
+    static $token = null;
+    if ($token !== null) return $token;
     $token = $_COOKIE['unidesk_csrf'] ?? '';
     if ($token === '') {
         $token = bin2hex(random_bytes(32));
