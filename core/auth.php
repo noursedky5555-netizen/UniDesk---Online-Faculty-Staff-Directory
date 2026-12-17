@@ -37,6 +37,9 @@ function set_authenticated_user(array $user): void
 
 function current_user(): ?array
 {
+    // Use the in-memory session during the current request immediately after
+    // login; the signed cookie becomes available on the following request.
+    if (isset($_SESSION['user']) && is_array($_SESSION['user'])) return $_SESSION['user'];
     $parts = explode('.', $_COOKIE['unidesk_auth'] ?? '', 2);
     if (count($parts) !== 2) return null;
     [$payload, $signature] = $parts;
